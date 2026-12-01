@@ -1,10 +1,14 @@
 package kz.kbtu.walletsandbox.domain;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.Optional;
 
-public interface WalletRepository extends JpaRepository<Wallet, Long> {
-
-    List<Wallet> findByUserId(Long id);
+public interface WalletRepository {
+    Wallet save(Wallet wallet);
+    Optional<Wallet> findById(Long id);
+    Page<Wallet> findAll(Pageable pageable);
+    List<Wallet> findByUserId(Long userId);
 }

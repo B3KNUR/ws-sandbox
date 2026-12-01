@@ -102,7 +102,7 @@ public class WalletService {
         requirePositive(amount);
         Wallet wallet = getById(id);
 
-        wallet.setBalance(wallet.getBalance().add(amount));
+        wallet.deposit(amount);
         return walletRepository.save(wallet);
     }
 
@@ -111,11 +111,7 @@ public class WalletService {
         requirePositive(amount);
         Wallet wallet = getById(id);
 
-        if (wallet.getBalance().compareTo(amount) < 0) {
-            throw new InsufficientFundsException(id, wallet.getBalance(), amount);
-        }
-
-        wallet.setBalance(wallet.getBalance().subtract(amount));
+        wallet.withdraw(amount);
         return walletRepository.save(wallet);
     }
 
@@ -147,8 +143,8 @@ public class WalletService {
             throw new InsufficientFundsException(fromId, from.getBalance(), totalDebit);
         }
 
-        from.setBalance(from.getBalance().subtract(totalDebit));
-        to.setBalance(to.getBalance().add(amount));
+        from.withdraw(totalDebit);
+        to.deposit(amount);
 
         walletRepository.save(from);
         walletRepository.save(to);
@@ -164,10 +160,7 @@ public class WalletService {
 
     private Wallet getActiveWallet(Long id) {
         Wallet wallet = getById(id);
-
-        if (wallet.getStatus() != WalletStatus.ACTIVE) {
-            throw new BusinessRuleException("Wallet " + id + " is " + wallet.getStatus());
-        }
+        wallet.ensureActive();
         return wallet;
     }
 
@@ -176,5 +169,4 @@ public class WalletService {
             throw new BusinessRuleException("Amount must be positive");
         }
     }
-
 }
